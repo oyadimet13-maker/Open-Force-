@@ -1,20 +1,22 @@
 // Match logic: movement, bots, shooting, shrinking zone
 const $ = id => document.getElementById(id);
-const cv = $("world"), cx = cv.getContext("2d");
+const view = makeScene($("world"), "#8fc7e8");
+const camera = new THREE.PerspectiveCamera(55, 2, 1, 4000);
+const world = new THREE.Group(); view.scene.add(world);
+let ring;
 const SIZE = 1600, keys = {}, stick = {x:0, y:0};
-let chosen = FIGHTERS[0], players, me, shots, zone, trees, running = false, firing = false;
+let chosen = FIGHTERS[0], players, me, shots, zone, running = false, firing = false;
 
 function make(f, x, y) { return {f, x, y, a:0, hp:f.hp, cool:0}; }
 function startMatch() {
-  cv.width = innerWidth; cv.height = innerHeight;
   me = make(chosen, SIZE/2, SIZE/2); players = [me];
   for (let i = 0; i < 9; i++) {
     const a = i / 9 * 6.28;
-    players.push(make(FIGHTERS[i % FIGHTERS.length], SIZE/2 + Math.cos(a)*600, SIZE/2 + Math.sin(a)*600));
+    players.push(make(FIGHTERS[i % 3], SIZE/2 + Math.cos(a)*600, SIZE/2 + Math.sin(a)*600));
   }
   shots = []; zone = 1000; firing = false;
-  trees = Array.from({length:60}, () => [Math.random()*SIZE, Math.random()*SIZE]);
   $("lobby").hidden = true; $("match").hidden = false;
+  buildWorld(); resize();
   running = true; requestAnimationFrame(loop);
 }
 function shoot(p) {
@@ -40,12 +42,12 @@ function update() {
     if (dist(p, centre) > zone) p.hp -= .15;
     if (p === me) continue;
     const foe = players.filter(o => o !== p).sort((a,b) => dist(p,a) - dist(p,b))[0];
-    if (!foe) continue;
     const goal = dist(p, centre) > zone - 60 ? centre : foe;
     const g = Math.atan2(goal.y - p.y, goal.x - p.x);
     if (dist(p, goal) > 150) move(p, Math.cos(g), Math.sin(g), 1.4);
     if (dist(p, foe) < 280) { p.a = Math.atan2(foe.y-p.y, foe.x-p.x) + (Math.random()-.5)*.3; shoot(p); }
   }
+  // auto-aim at the nearest enemy while firing
   if (firing || keys[" "]) {
     const t = players.filter(o => o !== me && dist(me,o) < 350).sort((a,b) => dist(me,a) - dist(me,b))[0];
     if (t) me.a = Math.atan2(t.y - me.y, t.x - me.x);
@@ -56,24 +58,46 @@ function update() {
     const hit = players.find(p => p !== s.by && dist(p, s) < 18);
     if (hit) { hit.hp -= 10; s.life = 0; }
   }
+  shots.forEach(s => { if (s.life <= 0 && s.mesh) world.remove(s.mesh); });
   shots = shots.filter(s => s.life > 0);
+  players.forEach(p => { if (p.hp <= 0) world.remove(p.model, p.bar); });
   players = players.filter(p => p.hp > 0);
 }
+function buildWorld() {
+  world.clear();
+  part(world, box(SIZE, 2, SIZE), "#6f8f3a", SIZE/2, -1, SIZE/2);
+  for (let i = 0; i < 70; i++) {
+    const x = Math.random()*SIZE, z = Math.random()*SIZE;
+    part(world, new THREE.CylinderGeometry(6, 8, 40, 6), "#6b4a2b", x, 20, z);
+    part(world, new THREE.ConeGeometry(34, 80, 7), "#3d5a2a", x, 75, z);
+  }
+  ring = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 90, 64, 1, true),
+    new THREE.MeshBasicMaterial({color:"#ff5a2a", transparent:true, opacity:.35, side:THREE.DoubleSide}));
+  ring.position.set(SIZE/2, 45, SIZE/2); world.add(ring);
+  for (const p of players) {
+    p.model = buildFighter(p.f); world.add(p.model);
+    p.bar = part(world, box(36, 4, 4), p === me ? "#fff6e0" : "#e0482e", 0, 0, 0);
+  }
+}
+function resize() {
+  view.renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+onresize = resize;
 function draw() {
-  cx.fillStyle = "#14324a"; cx.fillRect(0, 0, cv.width, cv.height);
-  cx.save(); cx.translate(cv.width/2 - me.x, cv.height/2 - me.y);
-  cx.fillStyle = "#6f8f3a"; cx.fillRect(0, 0, SIZE, SIZE);
-  cx.fillStyle = "#3d5a2a";
-  for (const [x,y] of trees) { cx.beginPath(); cx.arc(x, y, 24, 0, 7); cx.fill(); }
-  players.forEach(p => {
-    drawTopDown(cx, p);
-    cx.fillStyle = p === me ? "#fff6e0" : "#e0482e";
-    cx.fillRect(p.x-20, p.y-30, 40*Math.max(0,p.hp)/p.f.hp, 5);
-  });
-  cx.fillStyle = "#ffb627"; shots.forEach(s => cx.fillRect(s.x-3, s.y-3, 6, 6));
-  cx.strokeStyle = "#ff5a2a"; cx.lineWidth = 8;
-  cx.beginPath(); cx.arc(SIZE/2, SIZE/2, zone, 0, 7); cx.stroke();
-  cx.restore();
+  for (const p of players) {
+    const moved = Math.abs(p.model.position.x - p.x) + Math.abs(p.model.position.z - p.y) > .2;
+    p.model.position.set(p.x, 0, p.y); p.model.rotation.y = -p.a;
+    p.model.legs.forEach((l, i) => l.rotation.z = moved ? Math.sin(performance.now()/90 + i*3.14)*.7 : 0);
+    p.bar.position.set(p.x, 86, p.y); p.bar.scale.x = Math.max(0, p.hp) / p.f.hp;
+  }
+  for (const s of shots) {
+    if (!s.mesh) s.mesh = part(world, box(8, 4, 4), "#ffdd33", 0, 0, 0);
+    s.mesh.position.set(s.x, 37, s.y); s.mesh.rotation.y = -s.a;
+  }
+  ring.scale.set(zone, 1, zone);
+  camera.position.set(me.x, 270, me.y + 300); camera.lookAt(me.x, 30, me.y - 40);
+  view.renderer.render(view.scene, camera);
 }
 function loop() {
   if (!running) return;
@@ -86,8 +110,9 @@ function loop() {
 }
 function end(won) {
   running = false; $("match").hidden = true; $("lobby").hidden = false;
-  $("result").textContent = won ? "You won the match!" : "You were eliminated. Try again.";
+  $("result").textContent = won ? "You won the match!" : `You placed #${players.length + 1}. Try again.`;
 }
+// Controls
 onkeydown = e => keys[e.key.toLowerCase()] = true;
 onkeyup = e => keys[e.key.toLowerCase()] = false;
 const pad = $("stick");
