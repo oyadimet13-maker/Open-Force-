@@ -110,6 +110,7 @@ function loop() {
   if (!alive || players.length === 1) return end(alive);
   draw();
   $("hud").innerHTML = `<strong class="game-title">EMBER DROP</strong><span>HEALTH ${Math.ceil(me.hp)} &nbsp; | &nbsp; ALIVE ${players.length}</span>`;
+  const skillButton=$("skill"), cooldown=Math.max(0,me.skillReadyAt-performance.now()); skillButton.textContent=cooldown?Math.ceil(cooldown/1000)+"s":"SKILL"; skillButton.disabled=cooldown>0;
   requestAnimationFrame(loop);
 }
 function end(won) {
