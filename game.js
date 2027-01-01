@@ -40,12 +40,12 @@ function update() {
     if (dist(p, centre) > zone) p.hp -= .15;
     if (p === me) continue;
     const foe = players.filter(o => o !== p).sort((a,b) => dist(p,a) - dist(p,b))[0];
+    if (!foe) continue;
     const goal = dist(p, centre) > zone - 60 ? centre : foe;
     const g = Math.atan2(goal.y - p.y, goal.x - p.x);
     if (dist(p, goal) > 150) move(p, Math.cos(g), Math.sin(g), 1.4);
     if (dist(p, foe) < 280) { p.a = Math.atan2(foe.y-p.y, foe.x-p.x) + (Math.random()-.5)*.3; shoot(p); }
   }
-  // auto-aim at the nearest enemy while firing
   if (firing || keys[" "]) {
     const t = players.filter(o => o !== me && dist(me,o) < 350).sort((a,b) => dist(me,a) - dist(me,b))[0];
     if (t) me.a = Math.atan2(t.y - me.y, t.x - me.x);
@@ -86,9 +86,8 @@ function loop() {
 }
 function end(won) {
   running = false; $("match").hidden = true; $("lobby").hidden = false;
-  $("result").textContent = won ? "You won the match!" : `You placed #${players.length + 1}. Try again.`;
+  $("result").textContent = won ? "You won the match!" : "You were eliminated. Try again.";
 }
-// Controls
 onkeydown = e => keys[e.key.toLowerCase()] = true;
 onkeyup = e => keys[e.key.toLowerCase()] = false;
 const pad = $("stick");
