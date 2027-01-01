@@ -10,7 +10,7 @@ function startMatch() {
   me = make(chosen, SIZE/2, SIZE/2); players = [me];
   for (let i = 0; i < 9; i++) {
     const a = i / 9 * 6.28;
-    players.push(make(FIGHTERS[i % 3], SIZE/2 + Math.cos(a)*600, SIZE/2 + Math.sin(a)*600));
+    players.push(make(FIGHTERS[i % FIGHTERS.length], SIZE/2 + Math.cos(a)*600, SIZE/2 + Math.sin(a)*600));
   }
   shots = []; zone = 1000; firing = false;
   trees = Array.from({length:60}, () => [Math.random()*SIZE, Math.random()*SIZE]);
