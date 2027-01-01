@@ -9,6 +9,7 @@ const WEAPONS=[
 {name:"COMPACT SMG",id:"smg",damage:8,rate:1.4,range:.85,color:"#505965"},
 {name:"PRECISION RIFLE",id:"sniper",damage:28,rate:.55,range:1.6,color:"#252b34"},
 {name:"GOLDEN CARBINE",id:"gold",damage:16,rate:.9,range:1.1,color:"#b58a35"}];
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
 const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function part(g,geo,c,x,y,z,r=.75,m=0){const o=new THREE.Mesh(geo,mat(c,r,m));o.position.set(x,y,z);g.add(o);return o;}
 function bone(g,a,b,r1,r2,c){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=part(g,new THREE.CylinderGeometry(r2,r1,d.length(),12),c,...A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());part(g,new THREE.SphereGeometry(r1,12,10),c,...A.toArray());part(g,new THREE.SphereGeometry(r2,12,10),c,...B.toArray());}
