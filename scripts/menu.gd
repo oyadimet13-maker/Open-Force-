@@ -121,6 +121,9 @@ func _build_interface() -> void:
     var controls := _make_button("CONTROLS", false)
     controls.pressed.connect(_show_message.bind("WASD to move • Mouse to look • Space to jump. Touch controls are coming."))
     bottom.add_child(controls)
+    var operators := _make_button("OPERATORS", false)
+    operators.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/operator_select.tscn"))
+    bottom.add_child(operators)
 
 func _make_button(caption: String, primary: bool) -> Button:
     var button := Button.new()
