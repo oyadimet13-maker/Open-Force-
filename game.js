@@ -5,9 +5,9 @@ const camera = new THREE.PerspectiveCamera(55, 2, 1, 4000);
 const world = new THREE.Group(); view.scene.add(world);
 let ring;
 const SIZE = 1600, keys = {}, stick = {x:0, y:0};
-let chosen = FIGHTERS[0], players, me, shots, zone, running = false, firing = false;
+let chosen = FIGHTERS[0], chosenWeapon = WEAPONS[0], players, me, shots, zone, running = false, firing = false;
 
-function make(f, x, y) { return {f, x, y, a:0, hp:f.hp, cool:0, shieldUntil:0, boostUntil:0, powerUntil:0, skillReadyAt:0}; }
+function make(f, x, y) { return {f, weapon:chosenWeapon, x, y, a:0, hp:f.hp, cool:0, shieldUntil:0, boostUntil:0, powerUntil:0, skillReadyAt:0}; }
 function startMatch() {
   me = make(chosen, SIZE/2, SIZE/2); players = [me];
   for (let i = 0; i < 9; i++) {
@@ -21,8 +21,8 @@ function startMatch() {
 }
 function shoot(p) {
   if (p.cool > 0) return;
-  p.cool = p === me ? 12 : 55;
-  shots.push({x:p.x, y:p.y, a:p.a, by:p, life:45, damage:p===me && performance.now()<p.powerUntil ? 20 : 10});
+  p.cool = p === me ? Math.max(5,Math.round(12 / p.weapon.rate)) : 55;
+  shots.push({x:p.x, y:p.y, a:p.a, by:p, life:Math.round(45*p.weapon.range), damage:p.weapon.damage*(p===me && performance.now()<p.powerUntil ? 2 : 1)});
 }
 function activateSkill(){ const now=performance.now(); if(!me || now<me.skillReadyAt)return; me.skillReadyAt=now+10000; if(me.f.skill==='dash'||me.f.skill==='phase')me.boostUntil=now+2000; if(me.f.skill==='shield')me.shieldUntil=now+4000; if(me.f.skill==='blast')me.powerUntil=now+3000; }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -76,7 +76,7 @@ function buildWorld() {
     new THREE.MeshBasicMaterial({color:"#ff5a2a", transparent:true, opacity:.35, side:THREE.DoubleSide}));
   ring.position.set(SIZE/2, 45, SIZE/2); world.add(ring);
   for (const p of players) {
-    p.model = buildFighter(p.f); world.add(p.model);
+    p.model = buildFighter(p.f,p.weapon); world.add(p.model);
     p.bar = part(world, box(36, 4, 4), p === me ? "#fff6e0" : "#e0482e", 0, 0, 0);
   }
 }
