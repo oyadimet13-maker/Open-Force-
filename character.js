@@ -2,7 +2,8 @@
 const FIGHTERS = [
   {name:"Kola", shirt:"#e0482e", hair:"#1b120c", skin:"#7a4a2b", speed:3, hp:100},
   {name:"Zee", shirt:"#8e44ad", hair:"#ffb627", skin:"#a8683f", speed:3.6, hp:80},
-  {name:"Rex", shirt:"#2e8b57", hair:"#333333", skin:"#d9a37a", speed:2.5, hp:130}
+  {name:"Rex", shirt:"#2e8b57", hair:"#333333", skin:"#d9a37a", speed:2.5, hp:130},
+  {name:"TIMZZY", shirt:"#f0b429", hair:"#171717", skin:"#8b5738", speed:3.4, hp:110}
 ];
 function drawStanding(c, f, t) {
   const bob = Math.sin(t / 350) * 4;
