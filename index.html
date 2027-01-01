@@ -28,4 +28,19 @@ window.addEventListener("unhandledrejection", function(e) {
 <p id="turn">Turn your phone sideways to play.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/build/three.min.js'"></script>
 <script src="character.js"></script><script src="game.js"></script><script src="loading.js"></script>
+
+<script>
+(function () {
+  const notice = document.getElementById("turn");
+  function updateOrientation() {
+    const landscape = window.innerWidth > window.innerHeight;
+    notice.style.display = landscape ? "none" : "grid";
+  }
+  window.addEventListener("resize", updateOrientation);
+  window.addEventListener("orientationchange", function () {
+    setTimeout(updateOrientation, 250);
+  });
+  updateOrientation();
+})();
+</script>
 </body></html>
