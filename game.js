@@ -81,8 +81,10 @@ function buildWorld() {
   }
 }
 function resize() {
-  view.renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  const w = Math.max(innerWidth, innerHeight);
+  const h = Math.min(innerWidth, innerHeight);
+  view.renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 onresize = resize;
 function draw() {
