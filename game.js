@@ -96,7 +96,10 @@ function draw() {
     s.mesh.position.set(s.x, 37, s.y); s.mesh.rotation.y = -s.a;
   }
   ring.scale.set(zone, 1, zone);
-  camera.position.set(me.x, 270, me.y + 300); camera.lookAt(me.x, 30, me.y - 40);
+  // Close third-person camera that follows behind the selected fighter.
+  const back = 210;
+  camera.position.set(me.x - Math.cos(me.a) * back, 155, me.y - Math.sin(me.a) * back);
+  camera.lookAt(me.x, 38, me.y);
   view.renderer.render(view.scene, camera);
 }
 function loop() {
@@ -105,7 +108,7 @@ function loop() {
   const alive = players.includes(me);
   if (!alive || players.length === 1) return end(alive);
   draw();
-  $("hud").textContent = `Health ${Math.ceil(me.hp)}  |  Alive ${players.length}`;
+  $("hud").innerHTML = `<strong class="game-title">EMBER DROP</strong><span>HEALTH ${Math.ceil(me.hp)} &nbsp; | &nbsp; ALIVE ${players.length}</span>`;
   requestAnimationFrame(loop);
 }
 function end(won) {
