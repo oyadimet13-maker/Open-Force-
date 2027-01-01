@@ -1,46 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ember Drop</title>
-<meta name="description" content="Ember Drop is a top-down battle royale game. Choose a fighter, survive the shrinking zone and defeat the bots.">
-<link rel="stylesheet" href="interface.css"></head><body>
-<div id="fatal" style="display:none;position:fixed;z-index:99;inset:0;background:#101820;color:white;padding:24px;font:16px system-ui;overflow:auto"><h2>Ember Drop couldn't start</h2><p id="fatalText"></p><p>Take a screenshot of this message and send it to the developer.</p></div>
-<script>
-window.addEventListener("error", function(e) {
-  const box = document.getElementById("fatal");
-  if (box) { box.style.display = "block"; document.getElementById("fatalText").textContent = (e.message || "Unknown JavaScript error") + (e.filename ? " — " + e.filename.split("/").pop() + ":" + e.lineno : ""); }
-});
-window.addEventListener("unhandledrejection", function(e) {
-  const box = document.getElementById("fatal");
-  if (box) { box.style.display = "block"; document.getElementById("fatalText").textContent = String(e.reason || "Unknown loading error"); }
-});
-</script>
-<section id="loading"><h1>Ember Drop</h1><div class="bar"><i id="fill"></i></div><p id="pct">0%</p></section>
-<section id="lobby" hidden>
-  <canvas id="preview" width="240" height="260"></canvas>
-  <div><h1>Ember Drop</h1><p>Choose your fighter</p><div id="picks"></div>
-  <button id="start">Start match</button><p id="result"></p></div>
-</section>
-<section id="match" hidden>
-  <canvas id="world"></canvas>
-  <div id="hud"></div><div id="stick"><b></b></div><button id="fire">Fire</button>
-</section>
-<p id="turn">Turn your phone sideways to play.</p>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/build/three.min.js'"></script>
-<script src="character.js"></script><script src="game.js"></script><script src="loading.js"></script>
-
-<script>
-(function () {
-  const notice = document.getElementById("turn");
-  function updateOrientation() {
-    const landscape = window.innerWidth > window.innerHeight;
-    notice.style.display = landscape ? "none" : "grid";
-  }
-  window.addEventListener("resize", updateOrientation);
-  window.addEventListener("orientationchange", function () {
-    setTimeout(updateOrientation, 250);
-  });
-  updateOrientation();
-})();
-</script>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ember Drop</title><link rel="stylesheet" href="interface.css"></head><body>
+<div id="fatal" style="display:none;position:fixed;z-index:99;inset:0;background:#101820;color:white;padding:24px;font:16px system-ui"><h2>Ember Drop couldn't start</h2><p id="fatalText"></p></div>
+<script>window.addEventListener("error",e=>{let b=document.getElementById("fatal");if(b){b.style.display="block";document.getElementById("fatalText").textContent=(e.message||"Unknown error")+" "+(e.filename||"")+":"+e.lineno;}});window.addEventListener("unhandledrejection",e=>{let b=document.getElementById("fatal");if(b){b.style.display="block";document.getElementById("fatalText").textContent=String(e.reason||"Loading error");}});</script>
+<section id="loading" class="screen"><div class="splash-art"><div class="splash-title"><span>EMBER</span><strong>DROP</strong><small>BATTLE ROYALE</small></div><div class="splash-squad"><i></i><i></i><i></i><i></i></div><p class="splash-tag">FIGHT • SURVIVE • BE THE LAST</p></div><div class="loading-bottom"><div class="loading-label"><b>LOADING GAME</b><span id="pct">0%</span></div><div class="bar"><i id="fill"></i></div><p>PREPARING THE BATTLEFIELD...</p></div></section>
+<section id="lobby" class="screen" hidden><header class="lobby-header"><div class="brand">EMBER <b>DROP</b></div><span>PLAYER LOBBY</span></header><div class="lobby-main"><div class="fighter-stage"><canvas id="preview" width="360" height="420"></canvas><div class="stage-caption">YOUR FIGHTER</div></div><div class="lobby-panel"><p class="eyebrow">CHOOSE YOUR FIGHTER</p><h1 id="fighterName">KOLA</h1><p id="fighterPower" class="power-name"></p><p id="fighterDescription" class="power-description"></p><div class="stats"><div><span>HEALTH</span><b id="fighterHp">100</b></div><div><span>SPEED</span><b id="fighterSpeed">3.0</b></div></div><div id="picks" class="fighter-picks"></div><button id="start" class="start-button">START MATCH <span>▶</span></button><p id="result" class="result"></p></div></div><footer class="lobby-footer"><span>EMBER DROP</span><span>SELECT • DEPLOY • SURVIVE</span></footer></section>
+<section id="match" hidden><canvas id="world"></canvas><div id="hud"></div><div id="stick"><b></b></div><button id="fire">FIRE</button><button id="skill">SKILL</button></section><p id="turn">Turn your phone sideways to play.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/build/three.min.js'"></script><script src="character.js"></script><script src="game.js"></script><script src="loading.js"></script><script>(function(){const n=document.getElementById("turn");function u(){n.style.display=innerWidth>innerHeight?"none":"grid";}addEventListener("resize",u);addEventListener("orientationchange",()=>setTimeout(u,250));u();})();</script></body></html>
