@@ -1,51 +1,6 @@
-// Loading bar, then the lobby with an animated fighter preview.
-function drawStanding(ctx, fighter, time) {
-  const canvas = ctx.canvas;
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  const bob = Math.sin(time / 350) * 3;
-  ctx.save();
-  ctx.translate(w / 2, h * 0.76 + bob);
-  ctx.fillStyle = "rgba(0,0,0,.25)";
-  ctx.beginPath(); ctx.ellipse(0, 4, 48, 10, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#27303a";
-  ctx.fillRect(-20, -54, 15, 48); ctx.fillRect(5, -54, 15, 48);
-  ctx.fillStyle = fighter.shirt || "#8e44ad";
-  ctx.fillRect(-29, -112, 58, 60);
-  ctx.fillStyle = fighter.skin || "#8b5738";
-  ctx.fillRect(-20, -153, 40, 40);
-  ctx.fillStyle = fighter.hair || "#171717";
-  ctx.fillRect(-22, -159, 44, 13);
-  ctx.fillStyle = "#171717";
-  ctx.fillRect(-10, -137, 4, 4); ctx.fillRect(7, -137, 4, 4);
-  ctx.fillStyle = fighter.skin || "#8b5738";
-  ctx.fillRect(-43, -108, 14, 48); ctx.fillRect(29, -108, 14, 48);
-  ctx.restore();
-}
-let pct = 0;
-const timer = setInterval(() => {
-  pct = Math.min(100, pct + 4);
-  $("fill").style.width = pct + "%";
-  $("pct").textContent = pct + "%";
-  if (pct === 100) {
-    clearInterval(timer);
-    $("loading").hidden = true;
-    $("lobby").hidden = false;
-  }
-}, 80);
-FIGHTERS.forEach(f => {
-  const b = document.createElement("button");
-  b.textContent = f.name;
-  if (f === chosen) b.className = "on";
-  b.onclick = () => {
-    chosen = f;
-    [...$("picks").children].forEach(x => x.className = "");
-    b.className = "on";
-  };
-  $("picks").append(b);
-});
-const pv = $("preview").getContext("2d");
-(function animate(t) {
-  drawStanding(pv, chosen, t || 0);
-  requestAnimationFrame(animate);
-})();
+// Loading sequence and fighter selection lobby.
+function drawStanding(ctx,f,time){const w=ctx.canvas.width,h=ctx.canvas.height;ctx.clearRect(0,0,w,h);const bob=Math.sin(time/330)*4;ctx.save();ctx.translate(w/2,h*.78+bob);ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(0,5,76,17,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#242634";ctx.fillRect(-27,-105,22,100);ctx.fillRect(7,-105,22,100);ctx.fillStyle=f.shirt;ctx.fillRect(-43,-220,86,116);ctx.fillStyle=f.skin;ctx.fillRect(-28,-285,56,56);ctx.fillStyle=f.hair;ctx.fillRect(-31,-294,62,18);ctx.fillStyle="#17131e";ctx.fillRect(-17,-263,6,5);ctx.fillRect(11,-263,6,5);ctx.fillStyle=f.skin;ctx.fillRect(-61,-214,18,88);ctx.fillRect(43,-214,18,88);ctx.restore();}
+let pct=0;const timer=setInterval(()=>{pct=Math.min(100,pct+2);$("fill").style.width=pct+"%";$("pct").textContent=pct+"%";if(pct===100){clearInterval(timer);$("loading").hidden=true;$("lobby").hidden=false;}},55);
+function renderSelection(){$("fighterName").textContent=chosen.name.toUpperCase();$("fighterPower").textContent=chosen.power;$("fighterDescription").textContent=chosen.description;$("fighterHp").textContent=chosen.hp;$("fighterSpeed").textContent=chosen.speed.toFixed(1);[...$("picks").children].forEach(b=>b.classList.toggle("on",b.dataset.name===chosen.name));}
+FIGHTERS.forEach(f=>{const b=document.createElement("button");b.type="button";b.textContent=f.name;b.dataset.name=f.name;b.addEventListener("click",()=>{chosen=f;renderSelection();});$("picks").append(b);});renderSelection();
+const pv=$("preview").getContext("2d");(function animate(t){if(!$("lobby").hidden)drawStanding(pv,chosen,t||0);requestAnimationFrame(animate);})();
