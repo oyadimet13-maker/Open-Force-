@@ -7,7 +7,7 @@ let ring;
 const SIZE = 1600, keys = {}, stick = {x:0, y:0};
 let chosen = FIGHTERS[0], players, me, shots, zone, running = false, firing = false;
 
-function make(f, x, y) { return {f, x, y, a:0, hp:f.hp, cool:0}; }
+function make(f, x, y) { return {f, x, y, a:0, hp:f.hp, cool:0, shieldUntil:0, boostUntil:0, powerUntil:0, skillReadyAt:0}; }
 function startMatch() {
   me = make(chosen, SIZE/2, SIZE/2); players = [me];
   for (let i = 0; i < 9; i++) {
@@ -22,8 +22,9 @@ function startMatch() {
 function shoot(p) {
   if (p.cool > 0) return;
   p.cool = p === me ? 12 : 55;
-  shots.push({x:p.x, y:p.y, a:p.a, by:p, life:45});
+  shots.push({x:p.x, y:p.y, a:p.a, by:p, life:45, damage:p===me && performance.now()<p.powerUntil ? 20 : 10});
 }
+function activateSkill(){ const now=performance.now(); if(!me || now<me.skillReadyAt)return; me.skillReadyAt=now+10000; if(me.f.skill==='dash'||me.f.skill==='phase')me.boostUntil=now+2000; if(me.f.skill==='shield')me.shieldUntil=now+4000; if(me.f.skill==='blast')me.powerUntil=now+3000; }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function move(p, dx, dy, s) {
   p.x = Math.max(0, Math.min(SIZE, p.x + dx*s));
@@ -34,7 +35,7 @@ function update() {
   const len = Math.hypot(dx, dy);
   if (len > 1) { dx /= len; dy /= len; }
   if (len > .1) me.a = Math.atan2(dy, dx);
-  move(me, dx, dy, me.f.speed);
+  move(me, dx, dy, me.f.speed * (performance.now()<me.boostUntil?2:1));
   const centre = {x:SIZE/2, y:SIZE/2};
   zone = Math.max(120, zone - .25);
   for (const p of players) {
@@ -56,7 +57,7 @@ function update() {
   for (const s of shots) {
     s.x += Math.cos(s.a)*11; s.y += Math.sin(s.a)*11; s.life--;
     const hit = players.find(p => p !== s.by && dist(p, s) < 18);
-    if (hit) { hit.hp -= 10; s.life = 0; }
+    if (hit) { hit.hp -= (hit===me && performance.now()<me.shieldUntil ? s.damage*.35 : s.damage); s.life = 0; }
   }
   shots.forEach(s => { if (s.life <= 0 && s.mesh) world.remove(s.mesh); });
   shots = shots.filter(s => s.life > 0);
@@ -129,6 +130,7 @@ function release() { stick.x = stick.y = 0; pad.firstElementChild.style.transfor
 pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); steer(e); };
 pad.onpointermove = e => { if (pad.hasPointerCapture(e.pointerId)) steer(e); };
 pad.onpointerup = pad.onpointercancel = release;
+$("skill").onclick = activateSkill;
 $("fire").onpointerdown = () => firing = true;
 $("fire").onpointerup = $("fire").onpointercancel = $("fire").onpointerleave = () => firing = false;
 $("start").onclick = startMatch;
