@@ -4,6 +4,17 @@
 <title>Ember Drop</title>
 <meta name="description" content="Ember Drop is a top-down battle royale game. Choose a fighter, survive the shrinking zone and defeat the bots.">
 <link rel="stylesheet" href="interface.css"></head><body>
+<div id="fatal" style="display:none;position:fixed;z-index:99;inset:0;background:#101820;color:white;padding:24px;font:16px system-ui;overflow:auto"><h2>Ember Drop couldn't start</h2><p id="fatalText"></p><p>Take a screenshot of this message and send it to the developer.</p></div>
+<script>
+window.addEventListener("error", function(e) {
+  const box = document.getElementById("fatal");
+  if (box) { box.style.display = "block"; document.getElementById("fatalText").textContent = (e.message || "Unknown JavaScript error") + (e.filename ? " — " + e.filename.split("/").pop() + ":" + e.lineno : ""); }
+});
+window.addEventListener("unhandledrejection", function(e) {
+  const box = document.getElementById("fatal");
+  if (box) { box.style.display = "block"; document.getElementById("fatalText").textContent = String(e.reason || "Unknown loading error"); }
+});
+</script>
 <section id="loading"><h1>Ember Drop</h1><div class="bar"><i id="fill"></i></div><p id="pct">0%</p></section>
 <section id="lobby" hidden>
   <canvas id="preview" width="240" height="260"></canvas>
@@ -15,6 +26,6 @@
   <div id="hud"></div><div id="stick"><b></b></div><button id="fire">Fire</button>
 </section>
 <p id="turn">Turn your phone sideways to play.</p>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/build/three.min.js'"></script>
 <script src="character.js"></script><script src="game.js"></script><script src="loading.js"></script>
 </body></html>
